@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AEGISGUARD AI – AI Security Gateway</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+        <path d="M16 2 28 7v8c0 8-5 13-12 15C9 28 4 23 4 15V7z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="m10 16 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <div><strong>AEGISGUARD AI</strong><small>AI SECURITY GATEWAY</small></div>
+    </div>
+    <nav id="nav" aria-label="Main"></nav>
+    <p class="side-note">Demo mode · simulated data</p>
+  </aside>
+
+  <div class="app">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" aria-label="Toggle sidebar"><i data-lucide="menu"></i></button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <span class="tag">DEMO</span>
+      <button id="themeBtn" class="icon-btn" aria-label="Toggle theme"></button>
+    </header>
+
+    <main>
+      <section id="dashboard" class="view">
+        <p class="note">All figures are generated demo data, not real security performance.</p>
+        <div id="dashStats" class="stats"></div>
+        <div class="panel status-line"><span class="dot"></span> Protection status: <strong>Active (simulated)</strong></div>
+        <div class="grid-2">
+          <div class="panel"><h2>Risk distribution</h2><div class="chart"><canvas id="riskChart"></canvas></div></div>
+          <div class="panel"><h2>Security decisions</h2><div class="chart"><canvas id="decisionChart"></canvas></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel"><h2>Recent security activity</h2><ul id="activity" class="list"></ul></div>
+          <div class="panel"><h2>Recent audit events</h2><div class="table-wrap"><table id="recentTable"></table></div></div>
+        </div>
+      </section>
+
+      <section id="playground" class="view">
+        <p class="note">Every request is inspected by AEGISGUARD before it would reach Gemini. Gemini is not connected.</p>
+        <div class="grid-main">
+          <div class="panel">
+            <div id="chat" class="chat" aria-live="polite"></div>
+            <form id="promptForm">
+              <label for="prompt">Prompt</label>
+              <textarea id="prompt" rows="4" placeholder="Enter a prompt to inspect"></textarea>
+              <div class="row">
+                <label class="btn" for="file">Attach PDF/TXT</label>
+                <input id="file" type="file" accept=".pdf,.txt" hidden>
+                <span id="fileInfo" class="muted"></span>
+                <button type="button" id="removeFile" class="btn" hidden>Remove file</button>
+                <span class="spacer"></span>
+                <button type="button" id="clearChat" class="btn">Clear conversation</button>
+                <button id="sendBtn" class="btn primary">Send</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel"><h2>Security analysis</h2><div id="analysis" class="muted">No request inspected yet.</div></div>
+        </div>
+      </section>
+
+      <section id="intent" class="view">
+        <div class="panel">
+          <h2>User-approved intent</h2>
+          <label for="intentText">Description</label>
+          <textarea id="intentText" rows="3"></textarea>
+          <div class="row"><button id="saveIntent" class="btn primary">Save intent</button></div>
+        </div>
+        <div class="panel">
+          <div class="row"><h2>Permissions</h2><span class="spacer"></span><button id="addPerm" class="btn primary">Add permission</button></div>
+          <div class="table-wrap"><table id="permTable"></table></div>
+        </div>
+      </section>
+
+      <section id="monitor" class="view">
+        <p class="note">Simulated event stream.</p>
+        <div class="panel">
+          <div class="row">
+            <div id="monitorFilters" class="segmented">
+              <button data-filter="ALL" class="active">All requests</button>
+              <button data-filter="ALLOW">Allowed</button>
+              <button data-filter="BLOCK">Blocked</button>
+              <button data-filter="REVIEW">Review required</button>
+            </div>
+            <span class="spacer"></span>
+            <button id="pauseBtn" class="btn">Pause stream</button>
+          </div>
+          <div class="table-wrap"><table id="monitorTable"></table></div>
+        </div>
+      </section>
+
+      <section id="execution" class="view">
+        <p class="note">Simulation only. No external action is executed.</p>
+        <div class="panel">
+          <form id="execForm" class="row">
+            <label class="field">Sample action<select id="execSample"></select></label>
+            <label class="field">Requested action<input id="execAction" required></label>
+            <label class="field">Target resource<input id="execTarget" required></label>
+            <button class="btn primary">Preview</button>
+          </form>
+        </div>
+        <div id="execResult"></div>
+      </section>
+
+      <section id="pii" class="view">
+        <p class="note">Pattern-based demo detection. It can miss or mislabel data and is not production grade.</p>
+        <div class="panel">
+          <label for="piiText">Text to analyze</label>
+          <textarea id="piiText" rows="6">My name is Priya Sharma. Email priya@example.com, phone +91 98765 43210, PAN ABCDE1234F.</textarea>
+          <div class="row"><button id="piiBtn" class="btn primary">Analyze</button><button id="piiClear" class="btn">Clear</button></div>
+        </div>
+        <div id="piiResult" hidden>
+          <div id="piiSummary" class="stats"></div>
+          <div class="grid-2">
+            <div class="panel"><h2>Highlighted text</h2><div id="piiHighlight" class="textbox"></div></div>
+            <div class="panel"><h2>Redaction preview</h2><div id="piiMasked" class="textbox"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="audit" class="view">
+        <div class="panel">
+          <div class="row">
+            <input id="auditSearch" type="search" placeholder="Search logs" aria-label="Search logs">
+            <select id="auditFilter" aria-label="Filter by decision">
+              <option value="ALL">All decisions</option><option>ALLOW</option><option>BLOCK</option><option>REVIEW</option>
+            </select>
+            <span class="spacer"></span>
+            <button id="exportBtn" class="btn">Export CSV</button>
+            <button id="clearLogs" class="btn danger">Clear demo logs</button>
+          </div>
+          <div class="table-wrap"><table id="auditTable"></table></div>
+          <div class="row">
+            <span id="pageInfo" class="muted"></span><span class="spacer"></span>
+            <button id="prevPage" class="btn">Previous</button><button id="nextPage" class="btn">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports" class="view">
+        <p class="note">Sample data analytics.</p>
+        <div class="panel row">
+          <label class="field">From<input type="date" id="fromDate"></label>
+          <label class="field">To<input type="date" id="toDate"></label>
+          <button id="resetDates" class="btn">Reset dates</button>
+          <span class="spacer"></span>
+          <button id="downloadReport" class="btn primary">Download report</button>
+        </div>
+        <div id="reportStats" class="stats"></div>
+        <div class="grid-2">
+          <div class="panel"><h2>Allowed vs blocked</h2><div class="chart"><canvas id="compareChart"></canvas></div></div>
+          <div class="panel"><h2>Risk distribution</h2><div class="chart"><canvas id="reportRiskChart"></canvas></div></div>
+          <div class="panel"><h2>PII detections</h2><div class="chart"><canvas id="piiChart"></canvas></div></div>
+          <div class="panel"><h2>Activity trend</h2><div class="chart"><canvas id="trendChart"></canvas></div></div>
+        </div>
+      </section>
+
+      <section id="settings" class="view">
+        <div class="panel">
+          <h2>Appearance</h2>
+          <label class="field">Theme<select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        </div>
+        <div class="panel">
+          <h2>Security notifications</h2>
+          <label class="check"><input type="checkbox" id="notifyBlock"> Notify on blocked requests</label>
+          <label class="check"><input type="checkbox" id="notifyReview"> Notify on review-required requests</label>
+        </div>
+        <div class="panel">
+          <h2>Application</h2>
+          <p>AEGISGUARD AI · Version 1.0 (frontend prototype)</p>
+          <p><span class="tag">DEMO MODE</span> No backend or Gemini connection.</p>
+          <button id="resetData" class="btn danger">Reset demo data</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="modal">
+    <form method="dialog">
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+      <div class="row end">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" value="ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
